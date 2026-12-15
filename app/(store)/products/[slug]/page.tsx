@@ -133,6 +133,7 @@ export default async function ProductPage(props: ProductPageProps) {
             {product.brand && (
               <Link
                 href={`/search?brand=${encodeURIComponent(product.brand)}`}
+                rel="nofollow"
                 className="text-xs text-sky-700 hover:underline"
               >
                 Brand: {product.brand}

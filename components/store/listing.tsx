@@ -38,6 +38,7 @@ function FilterLink({
   return (
     <Link
       href={href}
+      rel="nofollow"
       className={cn('block hover:text-orange-700', active ? 'font-bold text-gray-900' : 'text-gray-700')}
       aria-current={active ? 'true' : undefined}
     >
@@ -102,6 +103,7 @@ export async function ProductListing({
           {activeFilters > 0 && (
             <Link
               href={buildHref(basePath, { q: searchParams.q, category: searchParams.category, sort: searchParams.sort })}
+              rel="nofollow"
               className="inline-block text-sm text-sky-700 hover:underline"
             >
               Clear all filters ({activeFilters})
@@ -126,6 +128,7 @@ export async function ProductListing({
               <Link
                 key={r}
                 href={href({ rating: params.minRating === r ? undefined : String(r) })}
+                rel="nofollow"
                 className={cn(
                   'flex items-center gap-1 hover:text-orange-700',
                   params.minRating === r && 'font-bold'
@@ -145,6 +148,7 @@ export async function ProductListing({
                   <Link
                     key={b.value}
                     href={href({ brand: next.join(',') || undefined })}
+                    rel="nofollow"
                     className="flex items-center gap-2 text-gray-700 hover:text-orange-700"
                   >
                     <span

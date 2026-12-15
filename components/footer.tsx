@@ -16,7 +16,7 @@ export function Footer({ siteName, categories }: FooterProps) {
             <h3 className="mb-3 text-base font-bold text-white">Shop</h3>
             <ul className="space-y-2">
               <li><Link href="/products" className="hover:underline">All products</Link></li>
-              <li><Link href="/search?deals=1" className="hover:underline">Today&apos;s Deals</Link></li>
+              <li><Link href="/search?deals=1" rel="nofollow" className="hover:underline">Today&apos;s Deals</Link></li>
               {categories.slice(0, 4).map(c => (
                 <li key={c.slug}>
                   <Link href={`/category/${c.slug}`} className="hover:underline">{c.name}</Link>

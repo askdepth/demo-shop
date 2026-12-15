@@ -56,6 +56,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
                 <p className="mt-3 hidden text-base text-white/90 sm:block">{s.text}</p>
                 <Link
                   href={s.href}
+                  rel={s.href.startsWith('/search') ? 'nofollow' : undefined}
                   tabIndex={idx === i ? 0 : -1}
                   className="mt-5 inline-block rounded-full bg-amber-400 px-6 py-2 text-sm font-semibold text-black hover:bg-amber-500"
                 >
