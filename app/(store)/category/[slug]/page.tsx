@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductListing } from '@/components/store/listing';
 import { Shelf } from '@/components/store/shelf';
-import type { RawSearchParams } from '@/lib/listing-params';
+import { hasFacetParams, type RawSearchParams } from '@/lib/listing-params';
 import { getCategoryWithTrail, getShelf } from '@/server/queries/catalog';
 
 export const dynamic = 'force-dynamic';
@@ -16,11 +16,14 @@ interface CategoryPageProps {
 
 export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
   const { slug } = await props.params;
+  const sp = await props.searchParams;
   const category = await getCategoryWithTrail(slug);
   if (!category) return { title: 'Category Not Found' };
   return {
     title: category.name,
     description: category.description || `Shop ${category.name.toLowerCase()} at great prices.`,
+    // Filtered/sorted variants are not canonical listings.
+    ...(hasFacetParams(sp) ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

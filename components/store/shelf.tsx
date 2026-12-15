@@ -21,7 +21,10 @@ export function Shelf({ title, products, href, linkLabel = 'See all', badge, bes
         <h2 className="text-xl font-bold text-gray-900">{title}</h2>
         {right}
         {href && (
-          <Link href={href} className="text-sm text-sky-700 hover:text-orange-700 hover:underline">
+          <Link
+            href={href}
+            rel={href.startsWith('/search') ? 'nofollow' : undefined}
+            className="text-sm text-sky-700 hover:text-orange-700 hover:underline">
             {linkLabel}
           </Link>
         )}

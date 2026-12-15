@@ -39,7 +39,7 @@ export const HERO_PERSONAS: readonly DemoPersona[] = [
     country: 'US',
     marketingOptIn: true,
     badgeLabel: 'VIP · Platinum',
-    storyHint: '6 delivered orders ($4.8k LTV). Tests Bundle Configurator & Express Shipping.',
+    storyHint: '6 delivered orders ($4.8k LTV). Good for the bundle add-on and express shipping.',
     recommendedPath: '/products/iphone-15-pro',
   },
   {
@@ -56,7 +56,7 @@ export const HERO_PERSONAS: readonly DemoPersona[] = [
     country: 'US',
     marketingOptIn: true,
     badgeLabel: 'Cart Abandoner · Gold',
-    storyHint: '$1,229 active cart. Hits Promo Code Rage Click & Checkout Shipping 503.',
+    storyHint: '$1,229 active cart. Good for promo codes and checkout.',
     recommendedPath: '/checkout',
   },
   {
@@ -73,7 +73,7 @@ export const HERO_PERSONAS: readonly DemoPersona[] = [
     country: 'PL',
     marketingOptIn: true,
     badgeLabel: 'New Customer',
-    storyHint: 'First apparel visit. Clicks Size & Fit Guide (Dead Click scenario).',
+    storyHint: 'First apparel visit. Good for the size & fit guide.',
     recommendedPath: '/products/premium-cotton-tshirt',
   },
   {

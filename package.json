@@ -6,9 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "next build && node scripts/upload-component-map.mjs",
-    "upload:maps": "node scripts/upload-component-map.mjs",
-    "conformance:connector": "npx audience-connector conformance --unmapped-column password --unmapped-column internal_notes --filter-only-attribute country=US",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "db:push": "prisma db push",
@@ -22,11 +20,6 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@askdepth/audience-connector": "^0.1.2",
-    "@askdepth/contracts": "^0.2.1",
-    "@askdepth/core": "^0.3.1",
-    "@askdepth/react": "^0.1.1",
-    "@askdepth/replay": "^0.3.1",
     "@hookform/resolvers": "^3.3.4",
     "@prisma/client": "^5.22.0",
     "@radix-ui/react-dialog": "^1.3.1",

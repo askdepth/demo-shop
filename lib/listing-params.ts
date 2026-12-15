@@ -4,6 +4,24 @@ import type { ListParams } from '@/server/queries/catalog';
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
+/** Query params that create filtered/sorted variants of a listing page (crawl-trap candidates). */
+export const FACET_PARAMS = [
+  'q',
+  'category',
+  'brand',
+  'minPrice',
+  'maxPrice',
+  'rating',
+  'instock',
+  'deals',
+  'sort',
+] as const;
+
+/** True when the URL carries any filter/sort/search param (i.e. is not the canonical listing). */
+export function hasFacetParams(sp: RawSearchParams): boolean {
+  return FACET_PARAMS.some(k => sp[k] !== undefined);
+}
+
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const num = (v: string | string[] | undefined) => {
   const n = parseFloat(one(v) ?? '');

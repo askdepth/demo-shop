@@ -1,11 +1,10 @@
 // components/checkout/checkout-form.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Lock, CreditCard, AlertCircle, Activity } from 'lucide-react';
-import { useAskdepth } from '@askdepth/react';
+import { Lock, CreditCard, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,7 +13,6 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { formatCurrency } from '@/lib/utils';
 import { PromoCodeBox } from '@/components/checkout/promo-code-box';
-import { useDemoScenarios } from '@/components/demo/demo-scenario-context';
 
 interface CartItem {
   id: string;
@@ -69,9 +67,6 @@ export function CheckoutForm({
   savedAddress,
   shippingMethods,
 }: CheckoutFormProps) {
-  const askdepth = useAskdepth();
-  const { scenarios, logDemoSignal } = useDemoScenarios();
-
   const [addressMode, setAddressMode] = useState<'saved' | 'form'>(
     isLoggedIn && savedAddress ? 'saved' : 'form'
   );
@@ -104,27 +99,6 @@ export function CheckoutForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const experimentVariant = scenarios.steppedCheckoutRegression
-    ? 'stepped_v2'
-    : 'one_page_v1';
-
-  useEffect(() => {
-    if (cart.items.length === 0) return;
-    const startedAt = performance.now();
-    const timer = window.setTimeout(
-      () => {
-        const durationMs = Math.round(performance.now() - startedAt);
-        askdepth.track('checkout_started', {
-          url: typeof window !== 'undefined' ? window.location.href : undefined,
-          count: cart.itemCount,
-          duration_ms: durationMs,
-        });
-      },
-      scenarios.steppedCheckoutRegression ? 1200 : 80
-    );
-    return () => window.clearTimeout(timer);
-  }, [cart.items.length, cart.itemCount, scenarios.steppedCheckoutRegression, askdepth]);
-
   const useSavedAddress = () => setAddressMode('saved');
   const editAddress = () => setAddressMode('form');
 
@@ -139,7 +113,6 @@ export function CheckoutForm({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(scenarios.expressShipping503 ? { 'x-demo-express-503': '1' } : {}),
         },
         body: JSON.stringify({
           shippingMethod: methodId,
@@ -152,10 +125,6 @@ export function CheckoutForm({
         const errText =
           data.error || `Carrier rate service failed (HTTP ${res.status}).`;
         setShippingQuoteError(errText);
-        logDemoSignal(
-          'ERROR_CLICK',
-          `POST /api/shipping/quote -> HTTP ${res.status} (${methodId})`
-        );
         return;
       }
       if (data.quote?.carrier) {
@@ -247,20 +216,9 @@ export function CheckoutForm({
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        if (response.status >= 500) {
-          logDemoSignal(
-            'ERROR_CLICK',
-            `POST /api/checkout -> HTTP ${response.status} (${shippingMethod})`
-          );
-        }
         setError(data.error || 'Failed to start checkout.');
         return;
       }
-
-      askdepth.track('checkout_completed', {
-        url: typeof window !== 'undefined' ? window.location.href : undefined,
-        count: cart.itemCount,
-      });
 
       window.location.assign(data.url);
     } catch {
@@ -296,16 +254,6 @@ export function CheckoutForm({
         <h1 className="text-3xl font-bold tracking-tight text-gray-900">
           Checkout
         </h1>
-        {scenarios.steppedCheckoutRegression && (
-          <span
-            data-askdepth-block=""
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800"
-          >
-            <Activity className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
-            Experiment Cohort: <code className="font-mono">{experimentVariant}</code>{' '}
-            (Simulated Latency Active)
-          </span>
-        )}
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -316,7 +264,7 @@ export function CheckoutForm({
             </Alert>
           )}
 
-          {/* Shipping Information (Zero-PII Replay Masked via data-askdepth-mask) */}
+          {/* Shipping Information */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle>Shipping Information</CardTitle>
@@ -329,7 +277,6 @@ export function CheckoutForm({
               {addressMode === 'saved' && savedAddress ? (
                 <div className="space-y-4" data-testid="saved-address">
                   <div
-                    data-askdepth-mask=""
                     className="rounded-lg border p-4 text-sm"
                   >
                     <p className="font-medium">{savedAddress.shippingName}</p>
@@ -359,7 +306,6 @@ export function CheckoutForm({
                 </div>
               ) : (
                 <div
-                  data-askdepth-mask=""
                   className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                 >
                   <div className="space-y-2 sm:col-span-2">
@@ -461,7 +407,7 @@ export function CheckoutForm({
             </CardContent>
           </Card>
 
-          {/* Shipping Method (Scenario 3: Express 503 Network Error Correlation) */}
+          {/* Shipping Method */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle>Shipping Method</CardTitle>
@@ -525,21 +471,16 @@ export function CheckoutForm({
             </CardContent>
           </Card>
 
-          {/* Payment Details (Scenario 6: Zero-PII Block in Session Replay) */}
+          {/* Payment Details */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-slate-600" aria-hidden="true" />
                 Payment Method (Demo Sandbox)
               </CardTitle>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                <Lock className="h-3 w-3" aria-hidden="true" />
-                data-askdepth-block
-              </span>
             </CardHeader>
             <CardContent>
               <div
-                data-askdepth-block=""
                 className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-3"
               >
                 <div className="space-y-1.5 sm:col-span-3">
@@ -572,12 +513,6 @@ export function CheckoutForm({
                     className="font-mono"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground sm:col-span-3">
-                  This payment container carries{' '}
-                  <code className="font-mono">data-askdepth-block</code>: DOM
-                  nodes inside are never serialized or transmitted in Session
-                  Replays.
-                </p>
               </div>
             </CardContent>
           </Card>
@@ -626,7 +561,6 @@ export function CheckoutForm({
               <PromoCodeBox
                 subtotal={cart.total}
                 onDiscountChange={amt => setPromoDiscount(amt)}
-                surface="checkout"
               />
 
               <Separator />

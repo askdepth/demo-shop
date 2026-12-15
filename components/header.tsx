@@ -139,7 +139,7 @@ export function Header({ siteName, categories }: HeaderProps) {
                 <Link href="/products" onClick={close} className="font-semibold">
                   All products
                 </Link>
-                <Link href="/search?deals=1" onClick={close} className="font-semibold">
+                <Link href="/search?deals=1" rel="nofollow" onClick={close} className="font-semibold">
                   Today&apos;s Deals
                 </Link>
                 <div className="my-1 border-t" />
@@ -177,6 +177,7 @@ export function Header({ siteName, categories }: HeaderProps) {
 
           <Link
             href="/search?deals=1"
+            rel="nofollow"
             className="rounded border border-transparent px-2 py-1 font-semibold hover:border-white"
           >
             Today&apos;s Deals

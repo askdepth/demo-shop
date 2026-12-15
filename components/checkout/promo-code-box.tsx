@@ -1,11 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Tag, CheckCircle2, X } from 'lucide-react';
-import { useAskdepth } from '@askdepth/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useDemoScenarios } from '@/components/demo/demo-scenario-context';
 
 const PROMO_CODES: Record<
   string,
@@ -19,40 +17,17 @@ const PROMO_CODES: Record<
 interface PromoCodeBoxProps {
   subtotal: number;
   onDiscountChange?: (discountAmount: number, code: string | null) => void;
-  surface?: 'cart' | 'checkout';
 }
 
 export function PromoCodeBox({
   subtotal,
   onDiscountChange,
-  surface = 'checkout',
 }: PromoCodeBoxProps) {
   const [codeInput, setCodeInput] = useState('WELCOME20');
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const silentClickCountRef = useRef(0);
-  const askdepth = useAskdepth();
-  const { scenarios, logDemoSignal } = useDemoScenarios();
 
   const handleApplyPromo = () => {
-    // Demo Scenario 1: RAGE_CLICK
-    // Intentionally swallow clicks silently with zero DOM/state mutation so frustrated
-    // rapid clicking (>=3 clicks within 1500ms inside 30px) triggers RAGE_CLICK natively.
-    if (scenarios.promoRageClick) {
-      silentClickCountRef.current += 1;
-      const count = silentClickCountRef.current;
-      if (count >= 3) {
-        silentClickCountRef.current = 0;
-        window.setTimeout(() => {
-          logDemoSignal(
-            'RAGE_CLICK',
-            `PromoCodeBox "Apply" swallowed ${count} rapid clicks on /${surface}`
-          );
-        }, 900);
-      }
-      return;
-    }
-
     const normalized = codeInput.trim().toUpperCase();
     if (!normalized) {
       setFeedback('Enter a promo code such as WELCOME20 or VIP30.');
@@ -71,9 +46,6 @@ export function PromoCodeBox({
     setAppliedCode(promo.code);
     setFeedback(`${promo.label} (-$${discount.toFixed(2)}) applied.`);
     onDiscountChange?.(discount, promo.code);
-    askdepth.track('promo_code_applied', {
-      url: typeof window !== 'undefined' ? window.location.href : undefined,
-    });
   };
 
   const handleClearPromo = () => {

@@ -10,8 +10,11 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const sp = await props.searchParams;
   const q = Array.isArray(sp.q) ? sp.q[0] : sp.q;
-  if (!q) return { title: sp.deals === '1' ? "Today's Deals" : 'Search Products' };
-  return { title: `Search results for "${q}"` };
+  // Internal search/filter results should never be indexed. robots.txt stops the
+  // crawl; this is a secondary signal for any URL that was fetched anyway.
+  const robots = { index: false, follow: false };
+  if (!q) return { title: sp.deals === '1' ? "Today's Deals" : 'Search Products', robots };
+  return { title: `Search results for "${q}"`, robots };
 }
 
 export default async function SearchPage(props: {
