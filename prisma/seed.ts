@@ -55,8 +55,8 @@ const SEGMENTS = [
 const CATEGORIES = ['electronics', 'clothing', 'home-garden'] as const;
 const COUNTRIES = ['US', 'DE', 'GB', 'PL', 'CA', 'FR'] as const;
 
-async function seedAskdepthCohorts() {
-  console.log('👥 Seeding AskDepth Hero Personas and Synthetic Cohorts...');
+async function seedDemoCohorts() {
+  console.log('👥 Seeding Hero Personas and Synthetic Cohorts...');
 
   const inboxBase = process.env.DEMO_INBOX_EMAIL?.trim() || null;
   const customerPasswordHash = await hash(DEMO_DEFAULT_PASSWORD, 10);
@@ -171,7 +171,7 @@ async function seedAskdepthCohorts() {
     skipDuplicates: true,
   });
 
-  console.log(`✅ Seeded 5 Hero Personas and ${totalSynthetic} synthetic customer profiles for AskDepth Audience Connector.`);
+  console.log(`✅ Seeded 5 Hero Personas and ${totalSynthetic} synthetic customer profiles.`);
 }
 
 async function main() {
@@ -179,7 +179,7 @@ async function main() {
 
   await ensureAdmins(prisma);
   await seedDemoData(prisma);
-  await seedAskdepthCohorts();
+  await seedDemoCohorts();
 
   console.log('✅ Database seeding completed successfully!');
   console.log('\n📊 Summary:');

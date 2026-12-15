@@ -171,12 +171,12 @@ export default async function ProductPage(props: ProductPageProps) {
               )}
             </div>
 
-            {/* AskDepth interactive scenario: Protection Bundle Configurator */}
+            {/* Protection bundle add-on */}
             <div className="mt-4">
               <BundleConfigurator productName={product.name} basePrice={price} />
             </div>
 
-            {/* AskDepth interactive scenario: Size Guide (Dead Click) and Wishlist/Share tools */}
+            {/* Size guide, store pickup, wishlist and share tools */}
             <div className="mt-4">
               <ProductInteractiveTools
                 productName={product.name}

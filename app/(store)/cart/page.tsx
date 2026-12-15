@@ -192,13 +192,12 @@ export default function CartPage() {
                   </p>
                 </div>
 
-                {/* Quantity Controls (allow rapid clicks without RAGE_CLICK false positives) */}
-                <div className="flex items-center space-x-2" data-askdepth-allow-rapid="">
+                {/* Quantity Controls */}
+                <div className="flex items-center space-x-2">
                   <Button
                     variant="outline"
                     size="sm"
                     data-testid="quantity-decrease"
-                    data-askdepth-allow-rapid=""
                     onClick={() =>
                       handleUpdateQuantity(item.id, item.quantity - 1)
                     }
@@ -218,7 +217,6 @@ export default function CartPage() {
                     variant="outline"
                     size="sm"
                     data-testid="quantity-increase"
-                    data-askdepth-allow-rapid=""
                     onClick={() =>
                       handleUpdateQuantity(item.id, item.quantity + 1)
                     }
@@ -323,7 +321,6 @@ export default function CartPage() {
               <PromoCodeBox
                 subtotal={totalAmount}
                 onDiscountChange={amt => setPromoDiscount(amt)}
-                surface="cart"
               />
             </div>
 

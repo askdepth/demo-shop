@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { Heart, Share2, Ruler, MapPin, X, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { useDemoScenarios } from '@/components/demo/demo-scenario-context';
 
 interface ProductInteractiveToolsProps {
   productName: string;
@@ -22,37 +21,15 @@ export function ProductInteractiveTools({
   const [wishlisted, setWishlisted] = useState(false);
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
-  const { scenarios, logDemoSignal } = useDemoScenarios();
 
   const isApparel =
     categorySlug === 'clothing' || categorySlug === 'sports';
 
   const handleOpenSizeGuide = () => {
-    // Demo Scenario 2: DEAD_CLICK
-    // Zero DOM mutation, zero network call, zero navigation for >800ms on an interactive button
-    // causes @askdepth/core to emit DEAD_CLICK with computed cursor/pointer-events styles.
-    if (scenarios.sizeGuideDeadClick) {
-      window.setTimeout(() => {
-        logDemoSignal(
-          'DEAD_CLICK',
-          `Size & Spec Guide button ignored click (800ms silence) on "${productName}"`
-        );
-      }, 950);
-      return;
-    }
     sizeDialogRef.current?.showModal();
   };
 
   const handleOpenStorePickup = () => {
-    if (scenarios.sizeGuideDeadClick) {
-      window.setTimeout(() => {
-        logDemoSignal(
-          'DEAD_CLICK',
-          `Check Store Pickup button ignored click (800ms silence) on "${productName}"`
-        );
-      }, 950);
-      return;
-    }
     pickupDialogRef.current?.showModal();
   };
 

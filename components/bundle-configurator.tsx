@@ -1,37 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { ShieldCheck, Sparkles, AlertTriangle, RotateCcw } from 'lucide-react';
-import { AskdepthCatch } from '@askdepth/react';
-import { Button } from '@/components/ui/button';
-import { useDemoScenarios } from '@/components/demo/demo-scenario-context';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 
 interface BundleConfiguratorProps {
   productName: string;
   basePrice: number;
 }
 
-function BundleConfiguratorInner({
+export function BundleConfigurator({
   productName,
   basePrice,
-  shouldCrash,
-  selectedPlan,
-  onSelectPlan,
-}: {
-  productName: string;
-  basePrice: number;
-  shouldCrash: boolean;
-  selectedPlan: 'none' | 'care_plus' | 'bundle_pro';
-  onSelectPlan: (plan: 'none' | 'care_plus' | 'bundle_pro') => void;
-}) {
-  // Demo Scenario 4: ERROR_CLICK (React Component Render Crash caught by <AskdepthCatch>)
-  if (shouldCrash && selectedPlan !== 'none') {
-    const brokenPricingMatrix = undefined as unknown as {
-      protectionCoverageTier: { deductibleUsd: number };
-    };
-    // Throws realistic TypeError right inside React render within <50ms of user's click
-    void brokenPricingMatrix.protectionCoverageTier.deductibleUsd;
-  }
+}: BundleConfiguratorProps) {
+  const [selectedPlan, setSelectedPlan] = useState<
+    'none' | 'care_plus' | 'bundle_pro'
+  >('none');
+  const onSelectPlan = setSelectedPlan;
 
   const carePrice = Math.max(29, Math.round(basePrice * 0.08));
   const proBundlePrice = Math.max(59, Math.round(basePrice * 0.14));
@@ -106,95 +90,5 @@ function BundleConfiguratorInner({
         </p>
       )}
     </div>
-  );
-}
-
-export function BundleConfigurator({
-  productName,
-  basePrice,
-}: BundleConfiguratorProps) {
-  const [selectedPlan, setSelectedPlan] = useState<
-    'none' | 'care_plus' | 'bundle_pro'
-  >('none');
-  const { scenarios, setScenario, logDemoSignal } = useDemoScenarios();
-
-  const handleSelectPlan = (plan: 'none' | 'care_plus' | 'bundle_pro') => {
-    if (scenarios.bundleCrashError && plan !== 'none') {
-      window.setTimeout(() => {
-        logDemoSignal(
-          'ERROR_CLICK',
-          `AskdepthCatch captured TypeError in BundleConfigurator on "${productName}"`
-        );
-      }, 250);
-    }
-    setSelectedPlan(plan);
-  };
-
-  return (
-    <AskdepthCatch
-      fallback={(error, reset) => (
-        <div
-          role="alert"
-          data-testid="bundle-error-boundary"
-          className="rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-950"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-rose-900">
-                Bundle configurator encountered an unexpected error
-              </p>
-              <p className="mt-1 font-mono text-xs text-rose-700">
-                {error.message}
-              </p>
-              <p className="mt-1.5 text-xs text-rose-800/90">
-                Caught by <code className="font-mono">&lt;AskdepthCatch&gt;</code>{' '}
-                with React Fiber component stack &amp; session replay slice. You
-                can still add the base item to your cart normally.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setSelectedPlan('none');
-                    reset();
-                  }}
-                  className="border-rose-300 bg-white text-xs text-rose-900 hover:bg-rose-100"
-                >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                  Reset Widget
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setScenario('bundleCrashError', false);
-                    setSelectedPlan('care_plus');
-                    reset();
-                  }}
-                  className="text-xs text-rose-800 hover:bg-rose-100"
-                >
-                  Disable Crash Scenario &amp; Retry
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    >
-      <BundleConfiguratorInner
-        productName={productName}
-        basePrice={basePrice}
-        shouldCrash={scenarios.bundleCrashError}
-        selectedPlan={selectedPlan}
-        onSelectPlan={handleSelectPlan}
-      />
-    </AskdepthCatch>
   );
 }

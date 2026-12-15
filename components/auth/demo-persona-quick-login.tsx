@@ -76,7 +76,6 @@ export function DemoPersonaQuickLogin() {
 
   return (
     <div
-      data-askdepth-block=""
       className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
     >
       <div className="flex items-center justify-between">
@@ -85,14 +84,12 @@ export function DemoPersonaQuickLogin() {
           1-Click Demo Shopper Personas
         </div>
         <span className="text-[11px] text-muted-foreground">
-          Identity Bridge + Audience
+          Seeded demo accounts
         </span>
       </div>
 
       <p className="mt-1 text-xs text-muted-foreground">
-        Sign in instantly as a seeded customer cohort persona to link browser
-        sessions (<code className="font-mono">Askdepth.identify</code>) with
-        Audience Connector records.
+        Sign in instantly as a seeded demo customer persona.
       </p>
 
       {quickError && (
