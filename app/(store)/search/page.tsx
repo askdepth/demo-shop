@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 import { ProductListing } from '@/components/store/listing';
 import type { RawSearchParams } from '@/lib/listing-params';
 
-export const dynamic = 'force-dynamic';
-
 export async function generateMetadata(props: {
   searchParams: Promise<RawSearchParams>;
 }): Promise<Metadata> {

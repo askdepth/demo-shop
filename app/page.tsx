@@ -13,7 +13,8 @@ import {
   getShelf,
 } from '@/server/queries/catalog';
 
-export const dynamic = 'force-dynamic';
+// Static, refreshed hourly or when the catalog cache tags are revalidated.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Home',

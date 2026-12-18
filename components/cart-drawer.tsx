@@ -3,6 +3,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -47,12 +48,22 @@ export function CartDrawer({ trigger, open, onOpenChange }: CartDrawerProps) {
   // and again whenever the drawer opens or another component (e.g.
   // AddToCart) reports a change, since the cart lives server-side and
   // isn't shared reactive state between components.
+  //
+  // Skip the initial server round-trip when the visitor can't have a server
+  // cart yet (not signed in and no `has-cart` marker cookie, which is set when
+  // the first item is added). Otherwise every anonymous page view, crawlers
+  // included, would trigger a server action and database lookup.
+  const { status } = useSession();
   useEffect(() => {
-    loadCartItems();
+    if (status === 'loading') return;
+    const mayHaveCart =
+      status === 'authenticated' ||
+      document.cookie.split('; ').includes('has-cart=1');
+    if (mayHaveCart) loadCartItems();
 
     window.addEventListener('cart-updated', loadCartItems);
     return () => window.removeEventListener('cart-updated', loadCartItems);
-  }, []);
+  }, [status]);
 
   useEffect(() => {
     if (isOpen) {

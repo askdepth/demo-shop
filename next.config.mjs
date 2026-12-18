@@ -3,7 +3,8 @@ const nextConfig = {
   output: 'standalone',
   serverExternalPackages: ['@prisma/client', 'bcrypt', 'pg'],
   images: {
-    dangerouslyAllowSVG: true,
+    // No dangerouslyAllowSVG: product images are local .svg files, which next/image
+    // then serves as-is (auto `unoptimized`) instead of through /_next/image on Cloud Run.
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [

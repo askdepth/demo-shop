@@ -1,10 +1,11 @@
 // server/actions/reviews.ts
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag, updateTag } from 'next/cache';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { getCurrentSession } from '@/lib/auth';
+import { CATALOG_SNAPSHOT_TAG, productTag } from '@/server/queries/catalog';
 
 const reviewSchema = z.object({
   productId: z.string().min(1),
@@ -60,6 +61,10 @@ export async function submitReview(formData: FormData) {
     },
   });
 
+  // The author must see their review right away; listings/cards (rating,
+  // review count) can refresh in the background.
+  updateTag(productTag(product.slug));
+  revalidateTag(CATALOG_SNAPSHOT_TAG, 'max');
   revalidatePath(`/products/${product.slug}`);
   return { success: true };
 }
@@ -70,6 +75,7 @@ export async function markReviewHelpful(reviewId: string) {
     data: { helpful: { increment: 1 } },
     select: { helpful: true, product: { select: { slug: true } } },
   });
+  updateTag(productTag(review.product.slug));
   revalidatePath(`/products/${review.product.slug}`);
   return { success: true, helpful: review.helpful };
 }
@@ -86,6 +92,7 @@ export async function askQuestion(formData: FormData) {
   await prisma.question.create({
     data: { productId, question, askerName: await displayName(name) },
   });
+  updateTag(productTag(product.slug));
   revalidatePath(`/products/${product.slug}`);
   return { success: true };
 }
@@ -96,6 +103,7 @@ export async function voteQuestion(questionId: string) {
     data: { votes: { increment: 1 } },
     select: { votes: true, product: { select: { slug: true } } },
   });
+  updateTag(productTag(q.product.slug));
   revalidatePath(`/products/${q.product.slug}`);
   return { success: true, votes: q.votes };
 }

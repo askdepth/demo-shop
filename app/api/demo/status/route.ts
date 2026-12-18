@@ -1,36 +1,28 @@
 import { NextResponse } from 'next/server';
+import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { HERO_PERSONAS } from '@/lib/demo-personas';
-import { ensureDemoDbSchema } from '@/lib/ensure-demo-db';
+import { CACHE_TAGS } from '@/lib/cache';
 
-export const dynamic = 'force-dynamic';
+// Resolves the seeded emails of the hero personas (they can differ from the
+// defaults when db:seed ran with DEMO_INBOX_EMAIL +tag aliases) for the
+// sign-in page's quick-login cards. Read-only and cached: it used to run
+// ALTER TABLE + bcrypt + 5 user upserts on every cold start and leak DB info.
+const getSeededPersonas = unstable_cache(
+  async () =>
+    prisma.user.findMany({
+      where: { id: { in: HERO_PERSONAS.map(p => p.id) } },
+      select: { id: true, email: true, name: true },
+    }),
+  ['demo-hero-personas-v1'],
+  { tags: [CACHE_TAGS.user], revalidate: 60 * 60 }
+);
 
 export async function GET() {
-  // Resolve actual seeded emails for the 5 hero personas (supports DEMO_INBOX_EMAIL +tag aliases)
-  let dbUsersById = new Map<string, { email: string; name: string | null }>();
-  let dbError: string | null = null;
-  let dbInfo: { database?: string; user?: string } = {};
-  try {
-    await ensureDemoDbSchema();
-    const rows = await prisma.user.findMany({
-      where: {
-        id: { in: HERO_PERSONAS.map(p => p.id) },
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-      },
-    });
-    dbUsersById = new Map(rows.map(r => [r.id, r]));
-
-    const raw = await prisma.$queryRaw<Array<{ current_database: string; current_user: string }>>`SELECT current_database(), current_user;`;
-    if (raw?.[0]) {
-      dbInfo = { database: raw[0].current_database, user: raw[0].current_user };
-    }
-  } catch (err) {
-    dbError = err instanceof Error ? err.message : String(err);
-  }
+  const rows = await getSeededPersonas().catch(
+    () => [] as Awaited<ReturnType<typeof getSeededPersonas>>
+  );
+  const dbUsersById = new Map(rows.map(r => [r.id, r] as const));
 
   const personas = HERO_PERSONAS.map(persona => {
     const dbMatch = dbUsersById.get(persona.id);
@@ -39,6 +31,7 @@ export async function GET() {
       aliasKey: persona.aliasKey,
       email: dbMatch?.email ?? persona.defaultEmail,
       name: dbMatch?.name ?? persona.name,
+      // Public demo credentials (also bundled client-side in lib/demo-personas).
       passwordPlain: persona.passwordPlain,
       segment: persona.segment,
       loyaltyTier: persona.loyaltyTier,
@@ -49,13 +42,5 @@ export async function GET() {
     };
   });
 
-  return NextResponse.json({
-    database: {
-      connected: dbUsersById.size > 0,
-      heroUsersFound: dbUsersById.size,
-      serverInfo: dbInfo,
-      error: dbError,
-    },
-    personas,
-  });
+  return NextResponse.json({ personas });
 }

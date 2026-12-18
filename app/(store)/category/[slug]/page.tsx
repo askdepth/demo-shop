@@ -7,8 +7,6 @@ import { Shelf } from '@/components/store/shelf';
 import { hasFacetParams, type RawSearchParams } from '@/lib/listing-params';
 import { getCategoryWithTrail, getShelf } from '@/server/queries/catalog';
 
-export const dynamic = 'force-dynamic';
-
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<RawSearchParams>;

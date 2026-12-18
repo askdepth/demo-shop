@@ -28,18 +28,31 @@ const num = (v: string | string[] | undefined) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+// Bounds for crawler-generated URLs (e.g. `?brand=A,B,A,B,...` repeated dozens of times).
+const MAX_QUERY_LENGTH = 100;
+const MAX_BRANDS = 20;
+const MAX_PAGE = 100;
+
 export function parseListing(sp: RawSearchParams, fixedCategory?: string): ListParams {
+  const brands = [
+    ...new Set(
+      (one(sp.brand) ?? '')
+        .split(',')
+        .map(b => b.trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, MAX_BRANDS);
   return {
-    q: one(sp.q)?.trim() || undefined,
+    q: one(sp.q)?.trim().slice(0, MAX_QUERY_LENGTH) || undefined,
     category: fixedCategory ?? (one(sp.category) || undefined),
-    brands: one(sp.brand)?.split(',').filter(Boolean),
+    brands: brands.length ? brands : undefined,
     minPrice: num(sp.minPrice),
     maxPrice: num(sp.maxPrice),
     minRating: num(sp.rating),
     inStockOnly: one(sp.instock) === '1',
     dealsOnly: one(sp.deals) === '1',
     sort: one(sp.sort) || 'featured',
-    page: Math.max(1, Math.floor(num(sp.page) ?? 1)),
+    page: Math.min(MAX_PAGE, Math.max(1, Math.floor(num(sp.page) ?? 1))),
   };
 }
 

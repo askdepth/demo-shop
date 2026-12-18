@@ -15,7 +15,6 @@ import { ReviewsSection } from '@/components/store/reviews-section';
 import { Shelf } from '@/components/store/shelf';
 import { ProductInteractiveTools } from '@/components/product-interactive-tools';
 import { BundleConfigurator } from '@/components/bundle-configurator';
-import { getCurrentSession } from '@/lib/auth';
 import { FREE_SHIPPING_THRESHOLD, SITE_NAME, deliveryDate } from '@/lib/site';
 import { formatCurrency } from '@/lib/utils';
 import {
@@ -25,7 +24,15 @@ import {
   getRelated,
 } from '@/server/queries/catalog';
 
-export const dynamic = 'force-dynamic';
+// Static per product, refreshed hourly or on `products` tag revalidation.
+// Rendered on first request (no build-time prerender), then served from cache.
+export const revalidate = 3600;
+
+// Empty list = nothing prerendered at build; each product is rendered on its
+// first request and then served from the ISR cache (and App Hosting's CDN).
+export function generateStaticParams() {
+  return [];
+}
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -60,8 +67,7 @@ export default async function ProductPage(props: ProductPageProps) {
   const freeShipping = price >= FREE_SHIPPING_THRESHOLD;
   const specs = (product.specs ?? {}) as Record<string, string>;
 
-  const [session, related, together, bestSellers] = await Promise.all([
-    getCurrentSession(),
+  const [related, together, bestSellers] = await Promise.all([
     getRelated(product.id, product.categoryId),
     getFrequentlyBoughtWith(product.id, product.categoryId),
     getBestSellerSlugs(),
@@ -279,7 +285,7 @@ export default async function ProductPage(props: ProductPageProps) {
                     ...Object.entries(specs),
                     ['SKU', product.sku ?? '-'],
                     ['Category', product.category?.name ?? '-'],
-                    ['Date first available', new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(product.createdAt)],
+                    ['Date first available', new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(product.createdAt))],
                   ].map(([k, v]) => (
                     <tr key={k} className="border-b odd:bg-gray-50">
                       <th scope="row" className="w-1/3 px-3 py-2 text-left font-semibold">{k}</th>
@@ -296,7 +302,7 @@ export default async function ProductPage(props: ProductPageProps) {
             avgRating={product.avgRating}
             reviewCount={product.reviewCount}
             histogram={histogram}
-            reviews={reviews.map(r => ({ ...r, createdAt: r.createdAt.toISOString() }))}
+            reviews={reviews}
             questions={questions.map(q => ({
               id: q.id,
               question: q.question,
@@ -305,7 +311,6 @@ export default async function ProductPage(props: ProductPageProps) {
               askerName: q.askerName,
               votes: q.votes,
             }))}
-            signedInName={session?.user?.name}
           />
 
           <RecentlyViewed excludeSlug={product.slug} title="Your recently viewed items" />
