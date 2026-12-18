@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Check, ThumbsUp } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { RatingStars } from '@/components/store/rating-stars';
 import { formatDate } from '@/lib/utils';
@@ -40,7 +41,6 @@ interface Props {
   histogram: { star: number; count: number }[];
   reviews: ReviewItem[];
   questions: QuestionItem[];
-  signedInName?: string | null;
 }
 
 export function ReviewsSection({
@@ -50,8 +50,9 @@ export function ReviewsSection({
   histogram,
   reviews,
   questions,
-  signedInName,
 }: Props) {
+  // Read on the client so the product page itself can stay static/cached.
+  const signedInName = useSession().data?.user?.name;
   const [showForm, setShowForm] = useState(false);
   const [showAsk, setShowAsk] = useState(false);
   const [rating, setRating] = useState(5);
